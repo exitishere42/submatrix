@@ -119,7 +119,7 @@ public class AudioCaptureService {
         String[][] commands = {
                 {"parec", "--format=s16le", "--rate=44100", "--channels=1", "--latency-msec=20", "-d", monitorDevice},
                 {"parec", "--format=s16le", "--rate=44100", "--channels=1", "--latency-msec=20", "-d", "@DEFAULT_MONITOR@"},
-                {"pw-record", "--format=s16", "--rate=44100", "--channels=1", "-"}
+                {"pw-record", "-P", "{ stream.capture.sink=true }", "--format=s16", "--rate=44100", "--channels=1", "-"}
         };
         for (String[] cmd : commands) {
             if (!running) {
