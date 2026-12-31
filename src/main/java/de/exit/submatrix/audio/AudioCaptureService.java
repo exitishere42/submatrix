@@ -181,8 +181,9 @@ public class AudioCaptureService {
     }
 
     private void readPcmStream(InputStream in, int fftSize, Consumer<float[]> onSamples) throws Exception {
-        byte[] buffer = new byte[fftSize * 2];
-        float[] samples = new float[fftSize];
+        int hopSize = Math.min(1024, fftSize);
+        byte[] buffer = new byte[hopSize * 2];
+        float[] ring = new float[fftSize];
         while (running) {
             int offset = 0;
             while (offset < buffer.length && running) {
@@ -192,13 +193,15 @@ public class AudioCaptureService {
                 }
                 offset += read;
             }
-            for (int i = 0; i < fftSize; i++) {
+            System.arraycopy(ring, hopSize, ring, 0, fftSize - hopSize);
+            int writeStart = fftSize - hopSize;
+            for (int i = 0; i < hopSize; i++) {
                 int low = buffer[2 * i] & 0xFF;
                 int high = buffer[2 * i + 1];
                 short val = (short) ((high << 8) | low);
-                samples[i] = val / 32768.0f;
+                ring[writeStart + i] = val / 32768.0f;
             }
-            onSamples.accept(samples);
+            onSamples.accept(ring);
         }
     }
 
