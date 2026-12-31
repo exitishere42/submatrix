@@ -22,7 +22,7 @@ import javafx.stage.StageStyle;
  */
 public class SubmatrixApp extends Application {
 
-    private static final double DEFAULT_WIDTH = 620.0;
+    private static final double DEFAULT_WIDTH = 720.0;
     private static final double DEFAULT_HEIGHT = 180.0;
     private static final int DEFAULT_BANDS = 40;
 

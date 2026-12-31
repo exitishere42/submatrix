@@ -115,22 +115,24 @@ public class AudioCaptureService {
     }
 
     private void runLinuxMonitorLoop(int fftSize, Consumer<float[]> onSamples) {
-        try {
-            String monitorDevice = resolveLinuxDefaultMonitor();
-            ProcessBuilder pb = new ProcessBuilder(
-                    "parec",
-                    "--format=s16le",
-                    "--rate=44100",
-                    "--channels=1",
-                    "--latency-msec=20",
-                    "-d", monitorDevice
-            );
-            linuxProcess = pb.start();
-            readPcmStream(linuxProcess.getInputStream(), fftSize, onSamples);
-        } catch (Exception e) {
-            if (running) {
-                runJavaSoundLoop(null, fftSize, onSamples);
+        String monitorDevice = resolveLinuxDefaultMonitor();
+        String[][] commands = {
+                {"parec", "--format=s16le", "--rate=44100", "--channels=1", "--latency-msec=20", "-d", monitorDevice},
+                {"parec", "--format=s16le", "--rate=44100", "--channels=1", "--latency-msec=20", "-d", "@DEFAULT_MONITOR@"},
+                {"pw-record", "--format=s16", "--rate=44100", "--channels=1", "-"}
+        };
+        for (String[] cmd : commands) {
+            if (!running) {
+                return;
             }
+            try {
+                linuxProcess = new ProcessBuilder(cmd).start();
+                readPcmStream(linuxProcess.getInputStream(), fftSize, onSamples);
+            } catch (Exception ignored) {
+            }
+        }
+        if (running) {
+            runJavaSoundLoop(null, fftSize, onSamples);
         }
     }
 
